@@ -78,4 +78,8 @@ Update this section at the end of every session.
 - Done (2026-11-20): Alire + GNAT installed; `alr build` clean (no warnings); `tests/crash_tests.ps1` 10/10 pass on PowerShell 5.1 and 7.
 - Done (2026-11-20): GNATprove 16.1.0: 86/86 checks proved in Bytes, Log_Record, Page (after fixing 3 issues in `Ledger.Bytes`). Engine/OS/CLI not in SPARK, tested only. Branch renamed to `main`.
 - Done (2026-11-20): team approved D3, D4, D6, D7, D8 in `docs/DECISIONS.md` (edited by a team member).
-- Next: first commit; then slice 2 (lookup is done; add delete, then B-tree splits).
+- Done (2026-11-20): first commit `dadc6a9` on `main` (author Justin Joseph).
+- Done (2026-11-20, uncommitted): delete (op code 2, shared `Log_Then_Apply` with CP1–CP5, `Unique_Keys` page rule). 19/19 tests, 101/101 checks proved. New decision D10 is marked [CONFIRM].
+- Done (2026-11-20, uncommitted): Claude drafted `docs/REQUIREMENTS.md` (FR1–FR29, NFR1–NFR8, traceability table) and `docs/DESIGN.md` (4 Mermaid diagrams, layout tables, empty Module ownership table). No code or tests changed; 19/19 tests re-run and passing. Team review pending; Sprint 2 template question open.
+- Done (2026-11-20): team confirmed D10. Demo script `demo/demo.ps1` added (decodes the log/page files in PowerShell; no `inspect` command added to ledger.exe). Delete + demo committed, Sprint 2 drafts committed separately.
+- Next: team reviews REQUIREMENTS.md / DESIGN.md and fills in module owners; then B-tree splits (multi-page, new crash points mid-split). Range scan only if time allows.

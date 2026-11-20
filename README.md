@@ -2,7 +2,7 @@
 
 Ledger is a small crash-safe storage engine in Ada/SPARK, built for the FIU CS capstone. Slice 1 covers one end-to-end path: insert a key, crash, restart, recover. Background and rules are in [CLAUDE.md](CLAUDE.md), and design choices are in [docs/DECISIONS.md](docs/DECISIONS.md).
 
-> **Status (2026-11-20):** builds and passes all 10 crash tests. GNATprove proves all 86 checks in the three SPARK units (Bytes, Log_Record, Page). The engine and recovery loop are **tested, not proven**. See [docs/VERIFICATION.md](docs/VERIFICATION.md).
+> **Status (2026-11-20):** insert, delete and lookup work on a single page. The build passes all 19 tests, and GNATprove proves all 101 checks in the three SPARK units (Bytes, Log_Record, Page). The engine and recovery loop are **tested, not proven**. See [docs/VERIFICATION.md](docs/VERIFICATION.md).
 
 ## Requirements
 
@@ -54,6 +54,9 @@ bin\ledger.exe insert 1 100      # OK
 bin\ledger.exe get 1             # FOUND 100
 bin\ledger.exe get 2             # NOT FOUND
 bin\ledger.exe recover           # RECOVERED records=1 applied=0 truncated_bytes=0 page=page_ok
+bin\ledger.exe delete 1          # DELETED
+bin\ledger.exe delete 1          # NOT FOUND (nothing logged)
+bin\ledger.exe get 1             # NOT FOUND
 ```
 
 **Exit codes:**
@@ -71,7 +74,7 @@ bin\ledger.exe recover                      # RECOVERED records=2 applied=1 ...
 bin\ledger.exe get 2                        # FOUND 200
 ```
 
-The crash points 1 to 5 are listed in [docs/CRASH_POINTS.md](docs/CRASH_POINTS.md).
+`delete <key> --crash-at=N` works the same way. The crash points 1 to 5 are shared by insert and delete, and are listed in [docs/CRASH_POINTS.md](docs/CRASH_POINTS.md).
 
 ## 6. Run all tests (normal operation + every crash point)
 
@@ -81,13 +84,21 @@ powershell -ExecutionPolicy Bypass -File tests\crash_tests.ps1
 
 The script prints PASS or FAIL for each test and exits 1 if any test fails. Its work folders go in `tests\work\`.
 
+## Demo (walk-through for an audience)
+
+```powershell
+powershell -ExecutionPolicy Bypass -File demo\demo.ps1
+```
+
+Press Enter to move through 9 steps: inserts, a delete, a crash at CP4 and its recovery, a torn log record (CP2) cut off, a damaged page rebuilt from the log, and the latest proof summary. After each step it draws the log file and the page file side by side, decoded from the real bytes on disk. Add `-NoPause` to run it straight through. Run step 7 below (Prove) first, so that step 9 has results to show.
+
 ## 7. Prove
 
 ```powershell
 alr exec -- gnatprove -P ledger.gpr --level=2
 ```
 
-Only units marked `SPARK_Mode` (On) are analysed. Expected result: `Success: all checks proved (86 checks).` The two "cannot unroll loop" info lines are normal. The full table is in `obj\gnatprove\gnatprove.out`. Record the results, including anything left unproven, in [docs/VERIFICATION.md](docs/VERIFICATION.md).
+Only units marked `SPARK_Mode` (On) are analysed. Expected result: `Success: all checks proved (101 checks).` The two "cannot unroll loop" info lines are normal. The full table is in `obj\gnatprove\gnatprove.out`. Record the results, including anything left unproven, in [docs/VERIFICATION.md](docs/VERIFICATION.md).
 
 ## Layout
 
@@ -100,3 +111,5 @@ docs/    DECISIONS, CRASH_POINTS, VERIFICATION, THIRD_PARTY
 ## AI assistance
 
 This project is built with help from Claude, an AI assistant from Anthropic, through Claude Code. Claude drafted the slice-1 source code, the test script and these documents in the session of 2026-11-20, following the team's instructions in CLAUDE.md. Team members review, build, test and must be able to explain every part they own. Design choices that Claude proposed are listed in docs/DECISIONS.md; the team reviewed and approved them on 2026-11-20 (recorded there by a team member).
+
+Claude also drafted docs/REQUIREMENTS.md and docs/DESIGN.md on 2026-11-20 (Sprint 2 documentation), from the code as it was that day. The team has not yet reviewed them.

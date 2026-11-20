@@ -44,15 +44,34 @@ package Ledger.Page with SPARK_Mode is
    function Has_Room_For (P : Leaf_Page; Key : Unsigned_32) return Boolean is
      (Contains (P, Key) or else P.Count < Capacity);
 
+   --  Page invariant: no key appears in two used slots. Apply keeps it,
+   --  and Decode rejects a page that breaks it. It is what makes "after a
+   --  delete the key is gone" provable: there is no second copy left behind.
+   function Unique_Keys (P : Leaf_Page) return Boolean is
+     (for all I in 1 .. P.Count =>
+        (for all J in I + 1 .. P.Count => P.Slots (I).Key /= P.Slots (J).Key));
+
    type Apply_Result is (Applied, Already_Applied, Page_Full);
 
+   --  Insert: overwrite the key's value, or add it in a free slot.
+   --  Delete: remove the key; deleting a key that is not there changes only
+   --  Page_LSN (the engine never logs such a delete, but replay is safe).
    procedure Apply (P : in out Leaf_Page; E : Log_Entry;
                     Result : out Apply_Result)
-     with Post =>
-       (case Result is
-          when Already_Applied => P = P'Old and E.LSN <= P'Old.Page_LSN,
-          when Page_Full       => P = P'Old and not Has_Room_For (P'Old, E.Key),
-          when Applied         => P.Page_LSN = E.LSN and Contains (P, E.Key));
+     with Pre  => Unique_Keys (P),
+          Post => Unique_Keys (P)
+            and then
+              (case Result is
+                 when Already_Applied =>
+                    P = P'Old and E.LSN <= P'Old.Page_LSN,
+                 when Page_Full =>
+                    P = P'Old and E.Op = Op_Insert
+                    and not Has_Room_For (P'Old, E.Key),
+                 when Applied =>
+                    P.Page_LSN = E.LSN
+                    and (case E.Op is
+                           when Op_Insert => Contains (P, E.Key),
+                           when Op_Delete => not Contains (P, E.Key)));
 
    procedure Find (P : Leaf_Page; Key : Unsigned_32;
                    Found : out Boolean; Value : out Unsigned_32)
@@ -60,7 +79,9 @@ package Ledger.Page with SPARK_Mode is
 
    function Encode (P : Leaf_Page) return Page_Bytes;
 
-   --  Valid is False if the bytes are not an intact page (e.g. torn write).
-   procedure Decode (B : Page_Bytes; P : out Leaf_Page; Valid : out Boolean);
+   --  Valid is False if the bytes are not an intact page (e.g. torn write,
+   --  or a key stored twice).
+   procedure Decode (B : Page_Bytes; P : out Leaf_Page; Valid : out Boolean)
+     with Post => Unique_Keys (P);
 
 end Ledger.Page;

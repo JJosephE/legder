@@ -63,3 +63,17 @@ D3, D4, D6, D7 and D8 were proposed by Claude during slice 1 and approved by the
 ## D9. Slice-1 leaf is unsorted
 - **Chosen:** linear search over at most 32 slots. It will become sorted when the B-tree core (splits, range scan) arrives.
 - **Rejected:** a sorted leaf now, which means more code to prove before the end-to-end path exists.
+
+## D10. How delete works Confirmed by team 11/20/2026
+Proposed by Claude on 2026-11-20 while adding delete; needs the team's approval. The first point is a meaning-of-the-operation decision, like D8, so the Product Owner may want a say.
+- **Chosen:**
+  - **Deleting a missing key** prints `NOT FOUND` (exit 0) and **writes nothing to the log**. This is the same rule as a refused insert on a full page: refuse before logging.
+  - **Removal:** the last used slot moves into the deleted slot, and the freed slot is cleared to zeros. The leaf is unsorted (D9), so order does not matter.
+  - **Delete uses the same log-then-page routine and crash points as insert** (op code 2 in the 24-byte record; D4 is unchanged).
+  - **New page rule `Unique_Keys`:** no key appears in two slots. Apply keeps it (proved), and Decode treats a page that breaks it as corrupt, so it is rebuilt from the log. Without it, "after delete the key is gone" cannot be proved, because a second copy could remain.
+- **Rejected:**
+  - Logging deletes of missing keys: the log grows and nothing on the page changes. It does not help recovery.
+  - Shifting all later slots down one place: keeps insertion order, which nothing uses yet, and needs a loop with more to prove.
+  - A "deleted" flag (tombstone) in the slot: the slot still takes space until a cleanup pass, which is extra code and extra crash cases.
+  - Reporting a missing-key delete as an error (non-zero exit): it would make scripts treat "already gone" as failure. `get` also uses exit 0 with `NOT FOUND`.
+- **Criteria:** (b) simple to explain, (c) provable, (d) the same crash points as insert.

@@ -1,13 +1,14 @@
 # Verification record
 
-**Status (2026-11-20): compiled, tested, and the SPARK units proved.** GNATprove 16.1.0 proved all 86 checks in `Ledger.Bytes`, `Ledger.Log_Record` and `Ledger.Page`, with 0 unproved and 0 justified (suppressed by hand). This covers **only those three units**. The engine, OS layer and CLI are not in SPARK and are **not proven**; they are covered by tests only (see the SPARK boundary below). Results are recorded here only after they are actually run, with the command and the GNATprove version.
+**Status (2026-11-20, delete added): compiled, tested, and the SPARK units proved.** GNATprove 16.1.0 proved all 101 checks in `Ledger.Bytes`, `Ledger.Log_Record` and `Ledger.Page`, with 0 unproved and 0 justified (suppressed by hand). This covers **only those three units**. The engine, OS layer and CLI are not in SPARK and are **not proven**; they are covered by tests only (see the SPARK boundary below). Results are recorded here only after they are actually run, with the command and the GNATprove version.
 
 ## Proof results
 
 | Date | Command | GNATprove | Result |
 |------|---------|-----------|--------|
 | 2026-11-20, first run | `alr exec -- gnatprove -P ledger.gpr --level=2` | 16.1.0 (prover CVC5) | 3 checks unproved, all in `Ledger.Bytes` (see "Problems found by the prover") |
-| 2026-11-20, after fix | same | same | **86 / 86 proved**: 8 initialization, 37 run-time checks, 8 assertions (loop invariants), 26 functional contracts, 7 termination. 0 justified, 0 unproved. Full table in `obj\gnatprove\gnatprove.out` |
+| 2026-11-20, after fix | same | same | **86 / 86 proved**: 8 initialization, 37 run-time checks, 8 assertions (loop invariants), 26 functional contracts, 7 termination. 0 justified, 0 unproved |
+| 2026-11-20, delete added | same | same | **101 / 101 proved** on the first run, 0 justified, 0 unproved. Full table in `obj\gnatprove\gnatprove.out` |
 
 The two "cannot unroll loop" lines in the output are informational, not failures. They say GNATprove used the loop invariants instead of unrolling the 32-iteration loops in `ledger-page.adb`.
 
@@ -22,6 +23,7 @@ The two "cannot unroll loop" lines in the output are informational, not failures
 |------|------|-----------|--------|
 | 2026-11-20 | `alr build` | GNAT native 16.1.0, GPRbuild 26.0.1 (Alire 2.1.1) | Success; no warnings with `-gnatwa` |
 | 2026-11-20 | `tests\crash_tests.ps1`, run under both Windows PowerShell 5.1 and PowerShell 7 | same | 10 passed, 0 failed (normal operation, page full, bad arguments, CP1–CP5, corrupt page, external kill at CP4) |
+| 2026-11-20, delete added | `alr build`, then `tests\crash_tests.ps1` (PowerShell 5.1) | same | Build clean. 19 passed, 0 failed: the 10 above plus delete basics, delete on a full page, delete at CP1–CP5, corrupt page with a delete, and a forged page with a duplicate key |
 
 ## SPARK boundary
 
@@ -43,7 +45,9 @@ The two "cannot unroll loop" lines in the output are informational, not failures
 | V3 | Slot count never exceeds Capacity | Type `Slot_Count` (range 0..32), so it falls under V1 | **Proved** as part of V1 |
 | V4 | `Apply` post: already-applied and page-full leave the page unchanged; applied sets Page_LSN and makes the key present | `Ledger.Page.Apply` Post | **Proved** 2026-11-20 |
 | V5 | `Find` reports Found exactly when the key is present | `Ledger.Page.Find` Post | **Proved** 2026-11-20 |
-| V6 | `Decode (Encode (E))` gives back E | Not yet written as a contract. Covered only by the crash tests at run time | Next slice |
+| V7 | `Apply` of a delete: the key is **not** on the page afterwards, and Page_LSN is the record's LSN | `Ledger.Page.Apply` and `Apply_Delete` Post | **Proved** 2026-11-20 |
+| V8 | No key is stored twice (`Unique_Keys`). Apply keeps it for both insert and delete; every page Decode accepts satisfies it | `Ledger.Page.Apply` Pre/Post, `Decode` Post | **Proved** 2026-11-20. The engine is not SPARK, so its calls to `Apply` are checked at run time (`-gnata`), not proved |
+| V6 | `Decode (Encode (E))` gives back E, for insert and delete records | Not yet written as a contract. Covered only by the crash tests at run time | Next slice |
 
 Command to run, from the README:
 

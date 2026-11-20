@@ -6,6 +6,33 @@ package body Ledger.Page with SPARK_Mode is
    --  Byte position of slot I's key; its value follows 4 bytes later.
    function Slot_Offset (I : Slot_Index) return Positive is (13 + (I - 1) * 8);
 
+   --  Delete: find the key; move the last used slot into its place (order
+   --  does not matter in the unsorted slice-1 leaf, DECISIONS D9); clear
+   --  the freed slot so the page file shows no stale data.
+   procedure Apply_Delete (P : in out Leaf_Page; E : Log_Entry)
+     with Pre  => Unique_Keys (P) and E.Op = Op_Delete,
+          Post => Unique_Keys (P) and P.Page_LSN = E.LSN
+                  and not Contains (P, E.Key)
+   is
+      Last : Slot_Index;
+   begin
+      for I in 1 .. P.Count loop
+         if P.Slots (I).Key = E.Key then
+            Last := P.Count;
+            P.Slots (I) := P.Slots (Last);
+            P.Slots (Last) := (Key => 0, Value => 0);
+            P.Count := Last - 1;
+            P.Page_LSN := E.LSN;
+            return;
+         end if;
+         pragma Loop_Invariant (P = P'Loop_Entry);
+         pragma Loop_Invariant (for all J in 1 .. I => P.Slots (J).Key /= E.Key);
+      end loop;
+
+      --  Key not present: nothing to remove.
+      P.Page_LSN := E.LSN;
+   end Apply_Delete;
+
    procedure Apply (P : in out Leaf_Page; E : Log_Entry;
                     Result : out Apply_Result) is
    begin
@@ -14,7 +41,13 @@ package body Ledger.Page with SPARK_Mode is
          return;
       end if;
 
-      --  Key already present: overwrite its value.
+      if E.Op = Op_Delete then
+         Apply_Delete (P, E);
+         Result := Applied;
+         return;
+      end if;
+
+      --  Insert. Key already present: overwrite its value.
       for I in 1 .. P.Count loop
          if P.Slots (I).Key = E.Key then
             P.Slots (I).Value := E.Value;
@@ -89,6 +122,12 @@ package body Ledger.Page with SPARK_Mode is
          P.Slots (I) := (Key   => Get_U32 (B, Slot_Offset (I)),
                          Value => Get_U32 (B, Slot_Offset (I) + 4));
       end loop;
+
+      --  A key stored twice cannot come from Apply, so the page is damaged.
+      if not Unique_Keys (P) then
+         P := Empty_Page;
+         return;
+      end if;
       Valid := True;
    end Decode;
 

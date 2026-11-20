@@ -7,17 +7,18 @@ with Ledger.Bytes; use Ledger.Bytes;
 --  On-disk layout (1-based byte positions):
 --     1 ..  4  magic "LGR1"
 --     5 ..  8  LSN (log sequence number: 1, 2, 3, ...)
---     9        operation code (1 = insert)
+--     9        operation code (1 = insert, 2 = delete)
 --    10 .. 12  reserved, must be 0
 --    13 .. 16  key
---    17 .. 20  value
+--    17 .. 20  value (always 0 for delete)
 --    21 .. 24  Adler-32 checksum of bytes 1 .. 20
 package Ledger.Log_Record with SPARK_Mode is
 
    Record_Size : constant := 24;
    subtype Record_Bytes is Byte_Array (1 .. Record_Size);
 
-   type Op_Code is (Op_Insert);   --  lookup/delete come in later slices
+   --  Lookup is read-only, so it is never logged.
+   type Op_Code is (Op_Insert, Op_Delete);
 
    type Log_Entry is record
       LSN   : Unsigned_32;

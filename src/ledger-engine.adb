@@ -61,6 +61,7 @@ package body Ledger.Engine with SPARK_Mode => Off is
                null;
             when Page_Full =>
                raise Engine_Error with "logged insert does not fit the page";
+            --  A logged delete is always Applied (see Ledger.Page.Apply).
          end case;
 
          Last_LSN := E.LSN;
@@ -98,27 +99,24 @@ package body Ledger.Engine with SPARK_Mode => Off is
       Open_And_Recover (Current, Last_LSN, Report);
    end Recover;
 
-   --  Insert = append log record, force log to disk, then update the page.
+   --  Shared by insert and delete: append the log record, force the log to
+   --  disk, then update the page and force it to disk. The page is never
+   --  written before its log record is on disk (write-ahead rule).
    --  The numbered Crash.Reached calls are the crash points in
-   --  docs/CRASH_POINTS.md.
-   procedure Insert (Key, Value : Unsigned_32; Result : out Insert_Result) is
-      Current  : Leaf_Page;
-      Last_LSN : Unsigned_32;
-      Report   : Recovery_Report;
-      E        : Log_Entry;
-      R        : Apply_Result;
+   --  docs/CRASH_POINTS.md, so both operations have the same five.
+   procedure Log_Then_Apply (Current  : in out Leaf_Page;
+                             Last_LSN : Unsigned_32;
+                             Op       : Op_Code;
+                             Key      : Unsigned_32;
+                             Value    : Unsigned_32) is
+      E : Log_Entry;
+      R : Apply_Result;
    begin
-      Open_And_Recover (Current, Last_LSN, Report);
-
-      if not Has_Room_For (Current, Key) then
-         Result := No_Room;          --  refuse before anything is logged
-         return;
-      end if;
       if Last_LSN = Unsigned_32'Last then
          raise Engine_Error with "log sequence numbers exhausted";
       end if;
 
-      E := (LSN => Last_LSN + 1, Op => Op_Insert, Key => Key, Value => Value);
+      E := (LSN => Last_LSN + 1, Op => Op, Key => Key, Value => Value);
 
       declare
          Log    : constant OS.Handle    := OS.Open (Log_File_Name);
@@ -139,7 +137,7 @@ package body Ledger.Engine with SPARK_Mode => Off is
 
       Page.Apply (Current, E, R);
       if R /= Applied then
-         raise Engine_Error with "page refused a checked insert";
+         raise Engine_Error with "page refused a checked operation";
       end if;
       declare
          Pg : constant OS.Handle := OS.Open (Page_File_Name);
@@ -149,9 +147,39 @@ package body Ledger.Engine with SPARK_Mode => Off is
          OS.Close (Pg);
       end;
       Crash.Reached (5);                            --  CP5
+   end Log_Then_Apply;
 
+   procedure Insert (Key, Value : Unsigned_32; Result : out Insert_Result) is
+      Current  : Leaf_Page;
+      Last_LSN : Unsigned_32;
+      Report   : Recovery_Report;
+   begin
+      Open_And_Recover (Current, Last_LSN, Report);
+
+      if not Has_Room_For (Current, Key) then
+         Result := No_Room;          --  refuse before anything is logged
+         return;
+      end if;
+
+      Log_Then_Apply (Current, Last_LSN, Op_Insert, Key, Value);
       Result := Inserted;
    end Insert;
+
+   procedure Delete (Key : Unsigned_32; Result : out Delete_Result) is
+      Current  : Leaf_Page;
+      Last_LSN : Unsigned_32;
+      Report   : Recovery_Report;
+   begin
+      Open_And_Recover (Current, Last_LSN, Report);
+
+      if not Contains (Current, Key) then
+         Result := Not_Present;      --  nothing to delete, nothing logged
+         return;
+      end if;
+
+      Log_Then_Apply (Current, Last_LSN, Op_Delete, Key, 0);
+      Result := Deleted;
+   end Delete;
 
    procedure Get (Key : Unsigned_32; Found : out Boolean;
                   Value : out Unsigned_32) is

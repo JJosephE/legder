@@ -3,6 +3,8 @@
 --    99 injected crash (--crash-at)   98 pause not killed (--pause-at)
 --
 --    ledger insert <key> <value> [--crash-at=N] [--pause-at=N]
+--    ledger delete <key> [--crash-at=N] [--pause-at=N]
+--                            prints "DELETED" or "NOT FOUND" (not logged)
 --    ledger get <key>        prints "FOUND <value>" or "NOT FOUND"
 --    ledger recover          prints a recovery report
 with Ada.Command_Line;  use Ada.Command_Line;
@@ -47,14 +49,12 @@ procedure Ledger_Main is
       when Constraint_Error => raise Usage_Error with "bad crash point: " & A;
    end Option;
 
-   procedure Do_Insert is
+   --  Reads --crash-at=N / --pause-at=N from argument First onwards and arms
+   --  the crash hook. Used by the commands that write (insert, delete).
+   procedure Arm_From_Options (First : Positive) is
       Crash_At, Pause_At : Crash_Point := No_Crash;
-      Result : Insert_Result;
    begin
-      if Argument_Count < 3 then
-         raise Usage_Error with "insert needs <key> <value>";
-      end if;
-      for I in 4 .. Argument_Count loop
+      for I in First .. Argument_Count loop
          if Option (Argument (I), "crash-at") /= No_Crash then
             Crash_At := Option (Argument (I), "crash-at");
          elsif Option (Argument (I), "pause-at") /= No_Crash then
@@ -63,14 +63,36 @@ procedure Ledger_Main is
             raise Usage_Error with "unknown option: " & Argument (I);
          end if;
       end loop;
-
       Arm (Crash_At, Pause_At);
+   end Arm_From_Options;
+
+   procedure Do_Insert is
+      Result : Insert_Result;
+   begin
+      if Argument_Count < 3 then
+         raise Usage_Error with "insert needs <key> <value>";
+      end if;
+      Arm_From_Options (4);
       Insert (To_U32 (Argument (2)), To_U32 (Argument (3)), Result);
       case Result is
          when Inserted => Put_Line ("OK");
          when No_Room  => Put_Line ("PAGE FULL"); Set_Exit_Status (3);
       end case;
    end Do_Insert;
+
+   procedure Do_Delete is
+      Result : Delete_Result;
+   begin
+      if Argument_Count < 2 then
+         raise Usage_Error with "delete needs <key>";
+      end if;
+      Arm_From_Options (3);
+      Delete (To_U32 (Argument (2)), Result);
+      case Result is
+         when Deleted     => Put_Line ("DELETED");
+         when Not_Present => Put_Line ("NOT FOUND");
+      end case;
+   end Do_Delete;
 
    procedure Do_Get is
       Found : Boolean;
@@ -99,6 +121,8 @@ begin
       raise Usage_Error with "no command";
    elsif Argument (1) = "insert" then
       Do_Insert;
+   elsif Argument (1) = "delete" then
+      Do_Delete;
    elsif Argument (1) = "get" then
       Do_Get;
    elsif Argument (1) = "recover" then
@@ -111,6 +135,7 @@ exception
       Put_Line (Standard_Error, "usage error: " & Ada.Exceptions.Exception_Message (E));
       Put_Line (Standard_Error,
         "usage: ledger insert <key> <value> [--crash-at=N] [--pause-at=N]"
+        & " | delete <key> [--crash-at=N] [--pause-at=N]"
         & " | get <key> | recover");
       Set_Exit_Status (2);
    when E : Engine_Error | Ledger.OS.IO_Error =>
