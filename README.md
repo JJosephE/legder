@@ -108,8 +108,18 @@ tests/   crash_tests.ps1
 docs/    DECISIONS, CRASH_POINTS, VERIFICATION, THIRD_PARTY
 ```
 
+## Poster
+
+The showcase poster (36 × 48 in, portrait) is [poster/Ledger_Poster_36x48.pdf](poster/Ledger_Poster_36x48.pdf). Its source is [poster/poster.html](poster/poster.html). After editing the source, rebuild the PDF and the preview image with Microsoft Edge:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File poster\build.ps1
+```
+
+Every number on the poster comes from this repository (19 tests, 101 proved checks, re-run on 2026-11-30). Change it only after re-running the tests and the proof.
+
 ## AI assistance
 
-This project is built with help from Claude, an AI assistant from Anthropic, through Claude Code. Claude drafted the slice-1 source code, the test script and these documents in the session of 2026-11-20, following the team's instructions in CLAUDE.md. Team members review, build, test and must be able to explain every part they own. Design choices that Claude proposed are listed in docs/DECISIONS.md; the team reviewed and approved them on 2026-11-20 (recorded there by a team member).
+This project is built with help from Claude, an AI assistant from Anthropic, through Claude Code. Claude drafted the slice-1 source code, the test script and these documents in the session of 2026-11-20, following the team's instructions in CLAUDE.md. Team members review, build, test and must be able to explain every part they own. Design choices that Claude proposed are listed in docs/DECISIONS.md; the team reviewed and approved them on 2026-11-20 (recorded there by a team member). Claude also drafted the poster in `poster/` (2026-11-30 to 2026-12-02).
 
 Claude also drafted docs/REQUIREMENTS.md and docs/DESIGN.md on 2026-11-20 (Sprint 2 documentation), from the code as it was that day. The team has not yet reviewed them.
