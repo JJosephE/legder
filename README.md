@@ -1,5 +1,24 @@
 # legder
 
+> **Team C (FIU CS Capstone, Fall 2026): start here.**
+> Team: Justin Joseph, Jaeden Bowen, Samir Haque, George Osvaldo Lebron III.
+>
+> This is our fork of the GNAT Academic Program seed. Everything outside
+> `prototype/` is the unchanged seed. Our team's work is in
+> [`prototype/`](prototype/): a smaller storage engine written from scratch while
+> learning the write-ahead-log and recovery rules. It has insert, lookup and
+> delete, five numbered crash points, 19 automated crash tests and 101 checks
+> proved by GNATprove. It is Windows-only.
+>
+> - Build, test, crash, recover and prove: [`prototype/README.md`](prototype/README.md)
+> - Live demo: `powershell -ExecutionPolicy Bypass -File prototype\demo\demo.ps1`
+> - What is proved and what is only tested: [`prototype/docs/VERIFICATION.md`](prototype/docs/VERIFICATION.md)
+> - Showcase poster: [`prototype/poster/Ledger_Poster_36x48.pdf`](prototype/poster/Ledger_Poster_36x48.pdf)
+>
+> The seed's own milestones (file device, sorted index, R1/R2/L1/S1 proofs) were
+> not started in this fork. AI assistance: Claude Code drafted much of the
+> prototype; see the AI section in `prototype/README.md`.
+
 A crash-safe transactional storage engine you can prove correct.
 Fixed block device underneath, write-ahead log in the middle, a
 bounded key-value store on top. Ada/SPARK, no heap, no access types.
