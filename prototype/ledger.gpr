@@ -1,0 +1,24 @@
+--  GPRbuild project for Ledger. Built through Alire: `alr build`.
+project Ledger is
+
+   for Source_Dirs use ("src");
+   for Object_Dir use "obj";
+   for Exec_Dir use "bin";
+   for Main use ("ledger_main.adb");
+   for Create_Missing_Dirs use "True";
+
+   package Builder is
+      for Executable ("ledger_main.adb") use "ledger";
+   end Builder;
+
+   package Compiler is
+      --  -gnat2012 : language version (needed for aspects / contracts)
+      --  -gnata    : check Pre/Post/assertions at run time as well
+      --  -gnatwa   : all warnings
+      --  -gnatVa   : all validity checks
+      --  -g        : debug info
+      for Default_Switches ("Ada") use
+        ("-gnat2012", "-gnata", "-gnatwa", "-gnatVa", "-g");
+   end Compiler;
+
+end Ledger;

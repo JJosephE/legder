@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Ledger Poster</title>
+<!-- 36 x 48 in portrait. After editing, run build.ps1 -->
+<style>
+@page{size:36in 48in;margin:0}
+:root{--navy:#081e3f;--gold:#c9982f;--ink:#16233a;--mut:#51607a;--paper:#f6f7fa;--line:#d4dae5;--ok:#17714f;--bad:#b3322c;--blue:#2a5fa8}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html,body{width:3456px;height:4608px;overflow:hidden}
+body{font-family:"Segoe UI",Arial,sans-serif;background:var(--paper);color:var(--ink);font-size:44px;line-height:1.32;display:flex;flex-direction:column}
+header{background:var(--navy);color:#fff;padding:64px 120px 54px;border-bottom:22px solid var(--gold)}
+.org{font-size:46px;color:#e8cd8d;font-weight:600}
+h1{font-size:114px;line-height:1.2;margin:34px 0 26px;font-weight:700;white-space:nowrap;letter-spacing:-1px}
+.sub{font-size:72px;font-weight:600;line-height:1.2}
+.team{font-size:50px;margin-top:24px;color:#dbe4f2}
+.todo{background:#ffe14d;color:#000;padding:0 14px}
+main{flex:1;padding:50px 120px 40px;display:flex;flex-direction:column;justify-content:space-between}
+.stats{display:grid;grid-template-columns:repeat(4,1fr)}
+.stats div{padding:0 44px;border-left:8px solid var(--gold);font-size:42px;line-height:1.25;color:var(--mut)}
+.stats b{display:block;font-size:136px;line-height:1;color:var(--navy);margin-bottom:10px}
+h2{font-size:68px;line-height:1.1;color:var(--navy);margin-bottom:14px}
+.cols>div{display:flex;flex-direction:column;justify-content:space-between}.cols{display:grid;grid-template-columns:1fr 1fr;gap:0 104px}
+.why{border-left:22px solid var(--gold);padding:0 0 0 52px}
+.hero{background:#fff;border:4px solid var(--line);padding:34px 52px 32px}
+svg{display:block;width:100%;height:auto;font-family:"Segoe UI",Arial,sans-serif}
+p+p,ul+p,p+ul{margin-top:18px}
+ul{list-style:none}li{padding-left:46px;position:relative;margin-top:12px}
+li:before{content:"";position:absolute;left:4px;top:21px;width:19px;height:19px;background:var(--gold)}
+section+section{margin-top:40px}
+table{width:100%;border-collapse:collapse;font-size:39px;line-height:1.24}
+th{background:var(--navy);color:#fff;text-align:left;padding:14px 20px}
+td{padding:13px 20px;border-bottom:3px solid var(--line);vertical-align:top;background:#fff}
+td:first-child{font-weight:650;width:27%}
+.g{color:var(--ok);font-weight:700}.r{color:var(--bad);font-weight:700}
+.cap{font-size:37px;color:var(--mut);margin-top:12px}
+footer{background:var(--navy);color:#dbe4f2;padding:38px 120px;font-size:34px;line-height:1.35;display:grid;grid-template-columns:1fr 1fr;gap:104px}
+footer b{color:#e8cd8d}
+</style></head><body>
+<header>
+<div class="org">Florida International University &nbsp;|&nbsp; Computer Science Capstone, Fall 2026 &nbsp;|&nbsp; Team C</div>
+<h1>Ledger — a crash-safe storage engine you can prove correct</h1>
+<div class="sub">A key-value store in Ada/SPARK for devices that can lose power</div>
+<div class="team">Justin Joseph, Jaeden Bowen, Samir Haque, George Osvaldo Lebron III &nbsp;|&nbsp; Product Owner: Olivier Henley, AdaCore</div>
+</header>
+<main>
+<div class="why">
+<h2>Why it matters: one setting, one power cut</h2>
+<p>Imagine a drug infusion pump. Power fails while it is saving a new rate, changed from 120 to 45 mL/h.</p>
+<svg viewBox="0 0 3100 500" style="margin-top:20px">
+<defs><marker id="b" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="#51607a"/></marker></defs>
+<g text-anchor="middle">
+<!-- 1: pump -->
+<rect x="0" y="10" width="620" height="400" rx="30" fill="#081e3f"/><rect x="44" y="54" width="532" height="212" rx="10" fill="#dff0e8"/>
+<text x="310" y="112" font-size="38" fill="#16233a">RATE (mL/h)</text><text x="310" y="226" font-size="112" font-weight="700" fill="#16233a">120</text>
+<text x="310" y="350" font-size="50" font-weight="700" fill="#fff">New rate: 45</text>
+<text x="310" y="476" font-size="42" font-weight="700" fill="#081e3f">1. A nurse changes the rate</text>
+<path d="M640 210H776" stroke="#51607a" stroke-width="9" marker-end="url(#b)"/>
+<!-- 2: bytes -->
+<g font-size="38" fill="#16233a" text-anchor="start"><text x="820" y="82">Old</text><text x="820" y="212">New</text><text x="820" y="352" font-weight="700" fill="#b3322c">Stored</text></g>
+<g stroke="#fff" stroke-width="6"><g fill="#51607a"><rect x="980" y="14" width="120" height="104"/><rect x="1100" y="14" width="120" height="104"/><rect x="1220" y="14" width="120" height="104"/><rect x="1340" y="14" width="120" height="104"/></g>
+<g fill="#2a5fa8"><rect x="980" y="144" width="120" height="104"/><rect x="1100" y="144" width="120" height="104"/><rect x="1220" y="144" width="120" height="104"/><rect x="1340" y="144" width="120" height="104"/><rect x="980" y="284" width="120" height="104"/><rect x="1100" y="284" width="120" height="104"/></g>
+<g fill="#51607a"><rect x="1220" y="284" width="120" height="104"/><rect x="1340" y="284" width="120" height="104"/></g></g>
+<g font-size="64" font-weight="700" fill="#fff"><text x="1040" y="89">0</text><text x="1160" y="89">1</text><text x="1280" y="89">2</text><text x="1400" y="89">0</text><text x="1040" y="219">0</text><text x="1160" y="219">0</text><text x="1280" y="219">4</text><text x="1400" y="219">5</text><text x="1040" y="359">0</text><text x="1160" y="359">0</text><text x="1280" y="359">2</text><text x="1400" y="359">0</text></g>
+<path d="M1220 262V414" stroke="#b3322c" stroke-width="12"/>
+<text x="1150" y="476" font-size="42" font-weight="700" fill="#081e3f">2. Power fails halfway</text>
+<path d="M1490 210H1626" stroke="#51607a" stroke-width="9" marker-end="url(#b)"/>
+<!-- 3: outcomes -->
+<rect x="1670" y="10" width="690" height="400" fill="#fbe9e7"/><rect x="1670" y="10" width="690" height="84" fill="#b3322c"/>
+<text x="2015" y="67" font-size="44" font-weight="700" fill="#fff">Overwrite in place</text><text x="2015" y="224" font-size="128" font-weight="700" fill="#b3322c">20</text>
+<g font-size="42" fill="#16233a"><text x="2015" y="306">The old and new digits mix.</text><text x="2015" y="362">A rate nobody chose.</text></g>
+<rect x="2410" y="10" width="690" height="400" fill="#e3f1eb"/><rect x="2410" y="10" width="690" height="84" fill="#17714f"/>
+<text x="2755" y="67" font-size="44" font-weight="700" fill="#fff">With Ledger</text><text x="2755" y="224" font-size="128" font-weight="700" fill="#17714f">120</text>
+<g font-size="42" fill="#16233a"><text x="2755" y="306">The torn record is rejected.</text><text x="2755" y="362">The last saved rate is kept.</text></g>
+<text x="2385" y="476" font-size="42" font-weight="700" fill="#081e3f">3. The pump restarts</text>
+</g></svg>
+<p class="cap">Illustrative scenario. Ledger has not been used in a medical device. The same risk applies wherever a device stores settings: cars, aircraft, meters, robots.</p>
+</div>
+<div class="stats">
+<div><b>19</b>automated tests passed,<br>0 failed</div>
+<div><b>10</b>crash tests: 5 crash points, each for insert and delete</div>
+<div><b>101</b>checks proved by GNATprove,<br>0 unproved</div>
+<div><b>3</b>problems the prover found in our first proof run, all fixed</div>
+</div>
+
+<div class="hero">
+<h2>Log first, force to disk, then update the page</h2>
+<svg viewBox="0 0 3100 810">
+<defs><marker id="a" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="#51607a"/></marker></defs>
+<g text-anchor="middle">
+<g fill="#081e3f"><rect x="0" y="10" width="520" height="180"/><rect x="760" y="10" width="520" height="180"/><rect x="1520" y="10" width="520" height="180" fill="#c9982f"/><rect x="2280" y="10" width="520" height="180"/></g>
+<g fill="#fff" font-size="54" font-weight="700"><text x="260" y="88">1. Encode</text><text x="1020" y="88">2. Write log</text><text x="1780" y="88" fill="#081e3f">3. Force to disk</text><text x="2540" y="88">4. Update page</text></g>
+<g fill="#dbe4f2" font-size="37"><text x="260" y="148">24 bytes + checksum</text><text x="1020" y="148">append to ledger.wal</text><text x="1780" y="148" fill="#081e3f">_commit the log</text><text x="2540" y="148">write + force the page</text></g>
+<g stroke="#51607a" stroke-width="9" marker-end="url(#a)"><path d="M530 100H736"/><path d="M1290 100H1496"/><path d="M2050 100H2256"/></g>
+<g stroke-width="6" stroke-dasharray="14 10"><path d="M640 112V262" stroke="#51607a"/><path d="M1020 200V262" stroke="#51607a"/><path d="M1400 112V262" stroke="#17714f"/><path d="M2160 112V262" stroke="#17714f"/><path d="M2950 112V262" stroke="#17714f"/></g>
+<g font-size="38" font-weight="700" fill="#fff"><circle cx="640" cy="300" r="40" fill="#51607a"/><circle cx="1020" cy="300" r="40" fill="#51607a"/><circle cx="1400" cy="300" r="40" fill="#17714f"/><circle cx="2160" cy="300" r="40" fill="#17714f"/><circle cx="2950" cy="300" r="40" fill="#17714f"/>
+<text x="640" y="313">1</text><text x="1020" y="313">2</text><text x="1400" y="313">3</text><text x="2160" y="313">4</text><text x="2950" y="313">5</text></g>
+<g font-size="35" fill="#16233a"><text x="640" y="384">Nothing written</text><text x="1020" y="384">Half a record</text><text x="1400" y="384">Written, not forced</text><text x="2160" y="384">Log on disk, page old</text><text x="2950" y="384">Both on disk</text></g>
+<g font-size="35" font-weight="700"><text x="640" y="430" fill="#51607a">change absent</text><text x="1020" y="430" fill="#51607a">cut off, absent</text><text x="1400" y="430" fill="#17714f">kept*</text><text x="2160" y="430" fill="#17714f">replayed from log</text><text x="2950" y="430" fill="#17714f">kept once</text></g>
+</g>
+<text x="0" y="314" font-size="42" font-weight="700" fill="#081e3f">Crash point:</text>
+<path d="M0 476H3100" stroke="#d4dae5" stroke-width="5"/>
+<text x="0" y="548" font-size="52" font-weight="700" fill="#081e3f">Recovery runs before every command</text>
+<text x="0" y="602" font-size="38" fill="#16233a">Replay log records newer than the page's LSN, cut off a torn tail, and rebuild the page from the whole log if its checksum fails.</text>
+<g text-anchor="middle" font-weight="700" font-size="42" fill="#fff">
+<g fill="#17714f"><rect x="0" y="636" width="260" height="104"/><rect x="280" y="636" width="260" height="104"/></g><rect x="560" y="636" width="260" height="104" fill="#2a5fa8"/><rect x="840" y="636" width="300" height="104" fill="#b3322c"/>
+<text x="130" y="701">LSN 1</text><text x="410" y="701">LSN 2</text><text x="690" y="701">LSN 3</text><text x="990" y="701">half: cut off</text></g>
+<g font-size="34" fill="#51607a" text-anchor="middle"><text x="270" y="800">already on the page</text><text x="690" y="800">replayed</text><text x="990" y="800">torn tail</text></g>
+<path d="M1170 688H1350" stroke="#51607a" stroke-width="9" marker-end="url(#a)"/>
+<rect x="1390" y="636" width="1710" height="104" fill="#e3f1eb"/><text x="2245" y="701" text-anchor="middle" font-size="44" font-weight="700" fill="#17714f">Page now matches the log, at LSN 3</text>
+</svg>
+<p class="cap">*A process crash leaves written data with the operating system, so crash point 3 cannot show what a real power cut would do.</p></div>
+
+<div class="cols"><div>
+<section><h2>Why Ada and SPARK</h2>
+<ul><li><b>Fixed limits.</b> No heap and no pointers, so memory use is known up front.</li>
+<li><b>Proof, not only tests.</b> GNATprove checks stated properties for all inputs.</li>
+<li><b>Contracts in the code.</b> Runtime checks back up the parts not yet proved.</li></ul></section>
+<section><h2>What the prover caught</h2>
+<p>Our tests all passed, but the first proof run still flagged 3 checks:</p>
+<ul><li><b>An overflow in a contract.</b> The check "4 bytes fit in the array" could itself overflow for an empty array. GNATprove gave the exact input.</li>
+<li><b>A postcondition it could not see through.</b> We made the read formula visible to the prover.</li></ul>
+<p>Adding delete needed a new rule, <b>no key is stored twice</b>, before "after a delete the key is gone" could be proved.</p></section>
+<section><h2>Limits and next steps</h2>
+<ul><li>Crashes are simulated by killing the process; this is not a power cut.</li>
+<li>The recovery engine is tested, not proved, because it does file I/O.</li>
+<li>One 32-key page; a checksum detects damage but is not a proof.</li>
+<li><b>Next:</b> move this design onto the course's legder seed: a file device, a sorted index, and record-format proofs.</li></ul></section>
+</div><div>
+<section><h2>All 19 tests pass</h2>
+<svg viewBox="0 0 1556 430"><g font-size="38" fill="#16233a" text-anchor="end"><text x="700" y="46">Insert crash points 1-5</text><text x="700" y="116">Delete crash points 1-5</text><text x="700" y="186">Normal use (insert, get, delete)</text><text x="700" y="256">Damaged page rebuilt from log</text><text x="700" y="326">External kill mid-insert</text><text x="700" y="396">Bad arguments rejected</text></g>
+<g fill="#2a5fa8"><rect x="724" y="8" width="700" height="52"/><rect x="724" y="78" width="700" height="52"/><rect x="724" y="148" width="560" height="52"/><rect x="724" y="218" width="420" height="52"/><rect x="724" y="288" width="140" height="52"/><rect x="724" y="358" width="140" height="52"/></g>
+<g font-size="40" font-weight="700" fill="#081e3f"><text x="1442" y="48">5</text><text x="1442" y="118">5</text><text x="1302" y="188">4</text><text x="1162" y="258">3</text><text x="882" y="328">1</text><text x="882" y="398">1</text></g></svg>
+<p class="cap">Each crash test kills the program at a numbered point, restarts it, recovers, and checks every key, the log length, and that a second recovery changes nothing.</p></section>
+<section><h2>What is proved, and what is tested</h2>
+<table><tr><th>Part</th><th>Tested</th><th>Proved by GNATprove</th></tr>
+<tr><td>Bytes and checksum</td><td>By all 19 tests</td><td><span class="g">Yes.</span> No overflow or out-of-bounds; writing then reading a number gives it back</td></tr>
+<tr><td>Log record (24 bytes)</td><td>Torn records in the crash tests</td><td><span class="g">Yes,</span> no runtime errors. <span class="r">Round trip not yet.</span></td></tr>
+<tr><td>Page: insert, find, delete</td><td>By all 19 tests</td><td><span class="g">Yes.</span> Insert makes the key present, delete removes it, no key stored twice</td></tr>
+<tr><td>Recovery engine</td><td>19 tests, 10 at crash points</td><td><span class="r">No.</span> Uses file I/O, outside SPARK</td></tr>
+<tr><td>Force to disk</td><td>Not testable by a process kill</td><td><span class="r">Assumed</span> (Windows _commit)</td></tr></table></section>
+</div></div>
+</main>
+<footer><div><b>Credits.</b> Written from scratch by Team C, following the GNAT Academic Program / AdaCore "legder" project. Adler-32 checksum written from RFC 1950. Tools: GNAT 16.1, Alire 2.1.1, GNATprove 16.1. Code: github.com/JJosephE/legder</div>
+<div><b>AI assistance.</b> Claude Code (Anthropic) drafted much of the code, tests, documentation and this poster. The team reviewed it and approved every design decision. Results re-run on 2026-11-30.</div></footer>
+</body></html>

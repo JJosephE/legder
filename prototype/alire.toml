@@ -1,0 +1,11 @@
+name = "ledger"
+description = "Crash-safe storage engine (FIU CS capstone)"
+version = "0.1.0-dev"
+authors = ["Ledger capstone team"]
+executables = ["ledger"]
+
+# GNATprove is added with `alr with gnatprove` (see README, step 2), so that
+# the version recorded here is the one Alire actually resolved, not a guess.
+
+[[depends-on]]
+gnatprove = "^16.1.0"
